@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Y1S1 Timetable">
+<title>Y1S1 Timetable</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK",
+                 "Noto Sans HK", "Segoe UI", Roboto, sans-serif;
+    background: #eef2f7;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 18px 12px 48px; }
+
+  header { padding: 4px 6px 14px; }
+  header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+  header .sub { font-size: 13px; color: #64748b; margin-top: 5px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.10);
+    background: #ffffff;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-left: 1px solid #e2e8f0;
+    border-top: 1px solid #e2e8f0;
+    table-layout: fixed;
+    min-width: 680px;
+    width: 100%;
+  }
+
+  th, td {
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 4px;
+    text-align: center;
+    border-bottom: 1px solid #1e293b;
+  }
+  thead th.corner { left: 0; z-index: 4; width: 64px; }
+
+  td.time {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 10px;
+    text-align: center;
+    white-space: nowrap;
+    padding: 0 2px;
+  }
+  td.time.hour { color: #334155; font-weight: 800; font-size: 11px; }
+  td.time.half  { color: #64748b; }
+  td.time.quarter { color: #a8b3c5; font-size: 9px; }
+
+  tr.slot td { height: 20px; }
+
+  td.event {
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px 6px;
+  }
+  td.event .name {
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1.25;
+    color: #1e293b;
+  }
+  td.event .loc {
+    font-size: 11px;
+    line-height: 1.25;
+    color: #475569;
+    margin-top: 3px;
+  }
+
+  footer {
+    padding: 12px 6px 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1 id="title">Y1S1 Timetable</h1>
+    <p class="sub">每星期重複 · 每 15 分鐘一格</p>
+  </header>
+
+  <div class="table-wrap">
+    <table id="timetable"></table>
+  </div>
+
+  <footer>最後更新：<span id="updated"></span></footer>
+</div>
+
+<script>
+  // ============================================================
+  // 呢度就係你個時間表嘅資料。之後要改，改呢個 array 就得。
+  // day：0=星期一, 1=星期二, 2=星期三, 3=星期四, 4=星期五
+  // ============================================================
+  const SCHEDULE = {
+    title: "Y1S1 Timetable",
+    start: "09:00",       // 成個表由 9 點開始
+    end:   "18:00",       // 到 6 點完
+    stepMinutes: 15,      // 每 15 分鐘一格
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    events: [
+      { day: 0, start: "13:30", end: "14:15", name: "ELTU1001", location: "Lee Shau Kee Building 201" },
+      { day: 0, start: "14:30", end: "16:15", name: "PHED 1003", location: "Kwok Sports Building SC" },
+      { day: 1, start: "09:30", end: "12:15", name: "URSP1001", location: "Yasumoto Int'l Acad Park LT6" },
+      { day: 2, start: "14:30", end: "16:15", name: "ELTU1001", location: "Lee Shau Kee Building 208" },
+      { day: 3, start: "09:30", end: "12:15", name: "USRSP2700", location: "Chen Kou Bun Bldg 222" },
+      { day: 3, start: "14:30", end: "17:15", name: "SOWK1113", location: "Wu Ho Man Yuen Bldg 306" },
+      { day: 4, start: "14:30", end: "17:15", name: "GESS1130", location: "Yasumoto Int'l Acad Park 405" }
+    ]
+  };
+
+  const PALETTE = [
+    "#fde68a", "#a7f3d0", "#bfdbfe", "#fbcfe8",
+    "#ddd6fe", "#fed7aa", "#c7d2fe", "#a5f3fc",
+    "#fecaca", "#d9f99d"
+  ];
+
+  function toMin(t) {
+    const p = t.split(":");
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  const colorMap = {};
+  let colorIdx = 0;
+  function colorFor(name) {
+    const key = name.split(/\s+/)[0];
+    if (!(key in colorMap)) colorMap[key] = PALETTE[colorIdx++ % PALETTE.length];
+    return colorMap[key];
+  }
+
+  function render() {
+    const start = toMin(SCHEDULE.start);
+    const end = toMin(SCHEDULE.end);
+    const total = (end - start) / SCHEDULE.stepMinutes;
+
+    const events = SCHEDULE.events.map(e => ({
+      ...e,
+      slot: (toMin(e.start) - start) / SCHEDULE.stepMinutes,
+      dur: (toMin(e.end) - toMin(e.start)) / SCHEDULE.stepMinutes
+    }));
+
+    let html = "<colgroup><col style='width:64px'>"
+             + SCHEDULE.days.map(() => "<col>").join("")
+             + "</colgroup>";
+
+    html += "<thead><tr><th class='corner'></th>";
+    SCHEDULE.days.forEach(d => { html += "<th>" + d + "</th>"; });
+    html += "</tr></thead><tbody>";
+
+    const occupied = SCHEDULE.days.map(() => new Array(total).fill(false));
+
+    for (let s = 0; s < total; s++) {
+      const t = start + s * SCHEDULE.stepMinutes;
+      const hh = pad(Math.floor(t / 60));
+      const mm = pad(t % 60);
+      const isHour = mm === "00";
+      const isHalf = mm === "30";
+      let cls = "time";
+      if (isHour) cls += " hour";
+      else if (isHalf) cls += " half";
+      else cls += " quarter";
+
+      html += "<tr class='slot'>";
+      html += "<td class='" + cls + "'>" + hh + ":" + mm + "</td>";
+
+      for (let d = 0; d < SCHEDULE.days.length; d++) {
+        if (occupied[d][s]) continue;
+        const ev = events.find(e => e.day === d && e.slot === s);
+        if (ev) {
+          for (let k = 0; k < ev.dur; k++) occupied[d][s + k] = true;
+          html += "<td class='event' rowspan='" + ev.dur + "' style='background:" + colorFor(ev.name) + "'>"
+                + "<div class='name'>" + ev.name + "</div>"
+                + "<div class='loc'>" + ev.location + "</div>"
+                + "</td>";
+        } else {
+          html += "<td></td>";
+        }
+      }
+      html += "</tr>";
+    }
+
+    html += "</tbody>";
+    document.getElementById("timetable").innerHTML = html;
+    document.getElementById("title").textContent = SCHEDULE.title;
+    document.getElementById("updated").textContent =
+      new Date().toLocaleDateString("zh-HK", { year: "numeric", month: "long", day: "numeric" });
+  }
+
+  render();
+</script>
+</body>
+</html>
