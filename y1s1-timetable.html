@@ -43,7 +43,7 @@
     border-left: 1px solid #e2e8f0;
     border-top: 1px solid #e2e8f0;
     table-layout: fixed;
-    min-width: 720px;
+    min-width: 800px;
     width: 100%;
   }
 
@@ -126,15 +126,15 @@
 <script>
   // ============================================================
   // 呢度就係你個時間表嘅資料。之後要改，改呢個 array 就得。
-  // day：0=星期一, 1=星期二, 2=星期三, 3=星期四, 4=星期五, 5=星期六
+  // day：0=星期一, 1=星期二, 2=星期三, 3=星期四, 4=星期五, 5=星期六, 6=星期日
   // cat："class" = 上堂、"tutoring" = 補習（分類決定顏色）
   // ============================================================
   const SCHEDULE = {
     title: "Y1S1 Timetable",
-    start: "09:00",       // 成個表由 9 點開始
-    end:   "21:00",       // 到夜晚 9 點完（包埋補習）
+    start: "08:30",       // 成個表由朝早 8:30 開始
+    end:   "22:00",       // 到夜晚 10 點完
     stepMinutes: 15,      // 每 15 分鐘一格
-    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     events: [
       // ── 上堂（cat: "class"）──
       { day: 0, start: "13:30", end: "14:15", name: "ELTU1001", location: "Lee Shau Kee Building 201", cat: "class" },
