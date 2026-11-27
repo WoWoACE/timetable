@@ -19,21 +19,21 @@
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
   }
-  .page { max-width: 980px; margin: 0 auto; padding: 18px 12px 48px; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 10px 3px 20px; }
 
-  header { padding: 4px 6px 14px; }
-  header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
-  header .sub { font-size: 13px; color: #64748b; margin-top: 5px; }
+  header { padding: 2px 4px 8px; }
+  header h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+  header .sub { font-size: 11px; color: #64748b; margin-top: 2px; }
 
-  .legend { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
-  .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+  .legend { display: flex; gap: 12px; margin-top: 5px; flex-wrap: wrap; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: #475569; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
   .table-wrap {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.10);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     background: #ffffff;
   }
 
@@ -42,8 +42,7 @@
     border-spacing: 0;
     border-left: 1px solid #e2e8f0;
     border-top: 1px solid #e2e8f0;
-    table-layout: auto;
-    min-width: 800px;
+    table-layout: fixed;
     width: 100%;
   }
 
@@ -58,13 +57,13 @@
     z-index: 3;
     background: #0f172a;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 10px;
     font-weight: 700;
-    padding: 11px 4px;
+    padding: 4px 1px;
     text-align: center;
     border-bottom: 1px solid #1e293b;
   }
-  thead th.corner { left: 0; z-index: 4; width: 64px; }
+  thead th.corner { left: 0; z-index: 4; width: 30px; }
 
   td.time {
     position: sticky;
@@ -72,39 +71,38 @@
     z-index: 2;
     background: #f8fafc;
     color: #94a3b8;
-    font-size: 10px;
+    font-size: 7px;
     text-align: center;
     white-space: nowrap;
-    padding: 0 2px;
+    padding: 0 1px;
   }
-  td.time.hour { color: #334155; font-weight: 800; font-size: 11px; }
+  td.time.hour { color: #334155; font-weight: 800; font-size: 8px; }
   td.time.half  { color: #64748b; }
-  td.time.quarter { color: #a8b3c5; font-size: 9px; }
+  td.time.quarter { color: #a8b3c5; font-size: 6px; }
 
-  tr.slot td { height: 20px; }
+  tr.slot td { height: 12px; }
 
   td.event {
     text-align: center;
     vertical-align: middle;
-    padding: 4px 6px;
+    padding: 2px 1px;
   }
   td.event .name {
-    font-weight: 800;
-    font-size: 13px;
-    line-height: 1.25;
+    font-weight: 700;
+    font-size: 10px;
+    line-height: 1.2;
     color: #1e293b;
-    white-space: nowrap;
   }
   td.event .loc {
-    font-size: 11px;
-    line-height: 1.25;
+    font-size: 8px;
+    line-height: 1.2;
     color: #475569;
-    margin-top: 3px;
+    margin-top: 1px;
   }
 
   footer {
-    padding: 12px 6px 0;
-    font-size: 12px;
+    padding: 8px 4px 0;
+    font-size: 11px;
     color: #94a3b8;
   }
 </style>
@@ -186,7 +184,7 @@
       dur: (toMin(e.end) - toMin(e.start)) / SCHEDULE.stepMinutes
     }));
 
-    let html = "<colgroup><col style='width:64px'>"
+    let html = "<colgroup><col style='width:30px'>"
              + SCHEDULE.days.map(() => "<col>").join("")
              + "</colgroup>";
 
